@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單字勇者大冒險｜RPG 英文單字闖關遊戲</title>
+  <style>
+    :root {
+      --bg-sky-top: #e0f2fe;
+      --bg-sky-bottom: #fef3c7;
+      --panel-bg: #ffffff;
+      --panel-border: #d97706;
+      --parchment: #fffbeb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --shadow-lg: 0 12px 28px rgba(30, 41, 59, 0.14);
+      --shadow-sm: 0 4px 10px rgba(30, 41, 59, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg-sky-top) 0%, #f0f9ff 48%, var(--bg-sky-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel-bg);
+      border: 3px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), inset 0 0 0 3px #fef3c7;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .game-shell.screen-shake {
+      animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .screen {
+      display: none;
+      padding: 24px 22px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* 首頁樣式 */
+    .hero-banner {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 0 3px 0 rgba(15, 23, 42, 0.22);
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 0.98rem;
+      opacity: 0.95;
+      line-height: 1.5;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .rule-card {
+      background: var(--parchment);
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rule-icon {
+      font-size: 1.4rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .rule-text strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #92400e;
+      margin-bottom: 2px;
+    }
+
+    .rule-text span {
+      font-size: 0.84rem;
+      color: #57534e;
+      line-height: 1.4;
+    }
+
+    .wordbank-status {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .status-tag {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .status-tag.custom {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 通用按鈕 */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #92400e, var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-secondary {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 2px solid #bfdbfe;
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #475569;
+      border: 2px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      border-radius: 10px;
+    }
+
+    /* 遊戲頂部 HUD */
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-badge {
+      background: #1e293b;
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .hearts {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 1.25rem;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .heart {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      display: inline-block;
+    }
+
+    .heart.lost {
+      opacity: 0.25;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+
+    .score-box {
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      color: #854d0e;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.2s ease;
+    }
+
+    .combo-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .combo-badge.crit {
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.7);
+      animation: pulseBadge 0.7s infinite alternate;
+    }
+
+    .icon-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* 戰鬥場景 */
+    .battle-arena {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #bbf7d0 58%, #86efac 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: var(--radius-md);
+      padding: 16px 16px 18px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .monster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .monster-name-wrap {
+      text-align: left;
+    }
+
+    .monster-title {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .monster-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .monster-hp-wrap {
+      min-width: 145px;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .monster-hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 4px;
+    }
+
+    .hp-bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .monster-stage {
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .monster-sprite {
+      width: 132px;
+      height: 132px;
+      animation: floatIdle 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 10px 8px rgba(15, 23, 42, 0.18));
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+
+    .monster-sprite.hit {
+      animation: monsterHit 0.42s ease both;
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.9)) brightness(1.3);
+    }
+
+    .monster-sprite.defeated {
+      animation: monsterDefeat 0.55s ease forwards;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .float-fx {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.5rem;
+      text-shadow: 0 2px 0 #ffffff, 0 -2px 0 #ffffff, 2px 0 0 #ffffff, -2px 0 0 #ffffff;
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+
+    .float-fx.damage {
+      color: #dc2626;
+    }
+
+    .float-fx.crit {
+      color: #ea580c;
+      font-size: 1.85rem;
+    }
+
+    .float-fx.stage-clear {
+      color: #16a34a;
+      font-size: 1.7rem;
+    }
+
+    /* 倒數計時條 */
+    .timer-section {
+      margin-bottom: 14px;
+    }
+
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+
+    .timer-seconds {
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-seconds.urgent {
+      color: #dc2626;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #10b981);
+      border-radius: 999px;
+      transition: width 0.08s linear, background-color 0.2s ease;
+    }
+
+    .timer-fill.warning {
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+    }
+
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+
+    /* 題目區塊 */
+    .question-box {
+      background: var(--parchment);
+      border: 2px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .question-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #b45309;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .question-meaning {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .speak-btn {
+      background: #ffffff;
+      border: 2px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .speak-btn:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 四選一按鈕 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      word-break: break-word;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .feedback-bar {
+      min-height: 28px;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .feedback-bar.ok {
+      color: var(--success);
+    }
+
+    .feedback-bar.err {
+      color: var(--danger);
+    }
+
+    /* 結算畫面 */
+    .result-banner {
+      border-radius: var(--radius-md);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .result-banner.victory {
+      background: linear-gradient(135deg, #16a34a 0%, #10b981 55%, #059669 100%);
+    }
+
+    .result-banner.defeat {
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 55%, #b91c1c 100%);
+    }
+
+    .result-emoji {
+      font-size: 3rem;
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .result-desc {
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .review-box {
+      background: var(--parchment);
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .review-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mistake-list {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mistake-item {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mistake-word {
+      font-weight: 900;
+      color: #1e293b;
+      font-size: 1.02rem;
+    }
+
+    .mistake-meaning {
+      color: #475569;
+      font-size: 0.92rem;
+      margin-left: 8px;
+    }
+
+    .mistake-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      margin-left: 6px;
+    }
+
+    .no-mistakes {
+      text-align: center;
+      color: #15803d;
+      font-weight: 800;
+      padding: 12px 0;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* 匯入單字彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 3px solid #f59e0b;
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .modal-hint {
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 190px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      resize: vertical;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .modal-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .modal-error {
+      color: #dc2626;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* 動畫定義 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes monsterHit {
+      0% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-14px) rotate(-6deg) scale(0.95); }
+      45% { transform: translateX(14px) rotate(6deg) scale(0.95); }
+      70% { transform: translateX(-8px) rotate(-3deg); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes monsterDefeat {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: scale(1.12) rotate(8deg); opacity: 0.85; }
+      100% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px); }
+      35% { transform: translateX(8px); }
+      55% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+      90% { transform: translateX(-3px); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(16px) scale(0.75); }
+      25% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1); }
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* RWD 響應式調整 */
+    @media (max-width: 560px) {
+      body {
+        padding: 10px;
+      }
+
+      .screen {
+        padding: 18px 14px;
+      }
+
+      .hero-title {
+        font-size: 1.65rem;
+      }
+
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .option-btn {
+        padding: 14px 12px;
+        font-size: 1.06rem;
+      }
+
+      .question-meaning {
+        font-size: 1.48rem;
+      }
+
+      .monster-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      .monster-hp-wrap {
+        max-width: none;
+      }
+
+      .result-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" id="game-shell">
+    <!-- 首頁畫面 -->
+    <section class="screen active" id="screen-home">
+      <div class="hero-banner">
+        <div class="hero-badge">?? RPG 英文單字計時挑戰</div>
+        <h1 class="hero-title">單字勇者大冒險</h1>
+        <p class="hero-sub">看中文、聽發音、選單字！在限時內擊敗 5 大奇幻魔物，成為單字英雄。</p>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-icon">??</div>
+          <div class="rule-text">
+            <strong>5 大魔物關卡</strong>
+            <span>每隻怪物 3 HP，答對扣 1 血，清空血量即闖關成功。</span>
+          </div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-icon">??</div>
+          <div class="rule-text">
+            <strong>每題限時 10 秒</strong>
+            <span>答錯或超時扣 1 顆愛心，共 3 顆愛心，歸零則挑戰失敗。</span>
+          </div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-icon">??</div>
+          <div class="rule-text">
+            <strong>Combo 爆擊加分</strong>
+            <span>連續答對 3 題以上觸發爆擊特效，分數大幅飆升！</span>
+          </div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-icon">??</div>
+          <div class="rule-text">
+            <strong>自訂題庫＋錯題本</strong>
+            <span>支援貼上專屬單字表並自動儲存，賽後立即複習錯題。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wordbank-status">
+        <div class="status-pill">
+          <span>?? 目前題庫：<span id="word-count-display">30</span> 個單字</span>
+          <span class="status-tag" id="wordbank-tag">內建題庫</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btn-sound-home" type="button">?? 音效：開</button>
+      </div>
+
+      <div class="home-actions">
+        <button class="btn btn-primary" id="btn-start" type="button">?? 開始冒險</button>
+        <button class="btn btn-secondary" id="btn-open-import" type="button">?? 匯入自訂單字庫</button>
+      </div>
+    </section>
+
+    <!-- 戰鬥畫面 -->
+    <section class="screen" id="screen-game">
+      <div class="hud-top">
+        <div class="hud-left">
+          <span class="stage-badge" id="hud-stage">關卡 1 / 5</span>
+          <div class="hearts" id="hud-hearts" aria-label="玩家生命值">
+            <span class="heart">??</span>
+            <span class="heart">??</span>
+            <span class="heart">??</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span class="combo-badge" id="hud-combo">0 COMBO</span>
+          <span class="score-box">分數 <span id="hud-score">0</span></span>
+          <button class="icon-btn" id="btn-sound-game" type="button" title="切換音效">??</button>
+          <button class="icon-btn" id="btn-quit" type="button" title="返回首頁">??</button>
+        </div>
+      </div>
+
+      <div class="battle-arena">
+        <div class="monster-header">
+          <div class="monster-name-wrap">
+            <div class="monster-title" id="monster-title">Lv.1 草原初遇</div>
+            <div class="monster-name" id="monster-name">史萊姆</div>
+          </div>
+          <div class="monster-hp-wrap">
+            <div class="monster-hp-label">
+              <span>HP</span>
+              <span id="monster-hp-text">3 / 3</span>
+            </div>
+            <div class="hp-bar-bg">
+              <div class="hp-bar-fill" id="monster-hp-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="monster-stage">
+          <div class="monster-sprite" id="monster-sprite"></div>
+          <div class="fx-layer" id="fx-layer"></div>
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <div class="timer-header">
+          <span>? 剩餘作答時間</span>
+          <span class="timer-seconds" id="timer-text">10.0 秒</span>
+        </div>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-label">請選出對應的英文單字</div>
+        <div class="question-meaning" id="question-meaning">蘋果</div>
+        <button class="speak-btn" id="btn-speak" type="button">?? 聽單字發音</button>
+      </div>
+
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-bar" id="feedback-bar"></div>
+    </section>
+
+    <!-- 結算畫面 -->
+    <section class="screen" id="screen-result">
+      <div class="result-banner victory" id="result-banner">
+        <div class="result-emoji" id="result-emoji">??</div>
+        <h2 class="result-title" id="result-title">冒險大勝利！</h2>
+        <p class="result-desc" id="result-desc">你成功擊敗了所有魔物，守護了單字王國！</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">總得分</div>
+          <div class="stat-value" id="stat-score">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">通過關卡</div>
+          <div class="stat-value" id="stat-stages">0 / 5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">最高連擊</div>
+          <div class="stat-value" id="stat-max-combo">0</div>
+        </div>
+      </div>
+
+      <div class="review-box">
+        <div class="review-title">
+          <span>?? 錯題與超時複習清單</span>
+          <span id="mistake-count-label">0 題</span>
+        </div>
+        <ul class="mistake-list" id="mistake-list"></ul>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btn-replay" type="button">?? 再挑戰一次</button>
+        <button class="btn btn-secondary" id="btn-back-home" type="button">?? 返回首頁</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 匯入自訂單字庫彈窗 -->
+  <div class="modal-backdrop" id="modal-import" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title">?? 匯入自訂單字庫</h3>
+      <p class="modal-hint">
+        請以「<strong>英文,中文</strong>」格式貼上單字清單（一行一組，至少需要 4 組單字）。儲存後會自動記住在瀏覽器中。
+      </p>
+      <textarea
+        class="modal-textarea"
+        id="import-textarea"
+        placeholder="adventure,冒險&#10;brave,勇敢的&#10;castle,城堡&#10;dragon,巨龍"
+      ></textarea>
+      <div class="modal-error" id="import-error"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" id="btn-reset-words" type="button">?? 恢復預設題庫</button>
+        <button class="btn btn-outline btn-sm" id="btn-close-import" type="button">取消</button>
+        <button class="btn btn-primary btn-sm" id="btn-save-import" type="button">?? 儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "vocab_rpg_custom_wordbank_v1";
+      const QUESTION_TIME_MS = 10000;
+      const MAX_PLAYER_HP = 3;
+      const MONSTER_MAX_HP = 3;
+
+      const DEFAULT_WORDS = [
+        { en: "adventure", zh: "冒險" },
+        { en: "brave", zh: "勇敢的" },
+        { en: "castle", zh: "城堡" },
+        { en: "dragon", zh: "巨龍" },
+        { en: "treasure", zh: "寶藏" },
+        { en: "shield", zh: "盾牌" },
+        { en: "sword", zh: "寶劍" },
+        { en: "forest", zh: "森林" },
+        { en: "magic", zh: "魔法" },
+        { en: "victory", zh: "勝利" },
+        { en: "journey", zh: "旅程" },
+        { en: "island", zh: "島嶼" },
+        { en: "bridge", zh: "橋樑" },
+        { en: "compass", zh: "指南針" },
+        { en: "mountain", zh: "山脈" },
+        { en: "village", zh: "村莊" },
+        { en: "library", zh: "圖書館" },
+        { en: "science", zh: "科學" },
+        { en: "weather", zh: "天氣" },
+        { en: "future", zh: "未來" },
+        { en: "protect", zh: "保護" },
+        { en: "discover", zh: "發現" },
+        { en: "challenge", zh: "挑戰" },
+        { en: "believe", zh: "相信" },
+        { en: "improve", zh: "進步；改善" },
+        { en: "prepare", zh: "準備" },
+        { en: "curious", zh: "好奇的" },
+        { en: "ancient", zh: "古老的" },
+        { en: "courage", zh: "勇氣" },
+        { en: "wisdom", zh: "智慧" }
+      ];
+
+      const MONSTERS = [
+        {
+          name: "史萊姆",
+          title: "Lv.1 草原初遇",
+          hp: MONSTER_MAX_HP,
+          svg: `
+            <svg viewBox="0 0 140 140" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="122" rx="48" ry="10" fill="rgba(15,23,42,0.16)"/>
+              <path d="M22 96 C22 50 42 28 70 28 C98 28 118 50 118 96 C118 114 102 120 70 120 C38 120 22 114 22 96 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="5"/>
+              <ellipse cx="52" cy="54" rx="12" ry="7" transform="rotate(-24 52 54)" fill="rgba(255,255,255,0.55)"/>
+              <circle cx="52" cy="78" r="7" fill="#0f172a"/>
+              <circle cx="88" cy="78" r="7" fill="#0f172a"/>
+              <circle cx="54" cy="75" r="2.5" fill="#ffffff"/>
+              <circle cx="90" cy="75" r="2.5" fill="#ffffff"/>
+              <path d="M60 94 Q70 103 80 94" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="40" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.65"/>
+              <ellipse cx="100" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.65"/>
+            </svg>`
+        },
+        {
+          name: "哥布林",
+          title: "Lv.2 幽林伏擊",
+          hp: MONSTER_MAX_HP,
+          svg: `
+            <svg viewBox="0 0 140 140" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="124" rx="44" ry="9" fill="rgba(15,23,42,0.16)"/>
+              <path d="M36 58 L8 42 L26 74 Z" fill="#65a30d" stroke="#365314" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M104 58 L132 42 L114 74 Z" fill="#65a30d" stroke="#365314" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="44" y="88" width="52" height="34" rx="14" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+              <circle cx="70" cy="64" r="34" fill="#84cc16" stroke="#365314" stroke-width="4.5"/>
+              <path d="M48 54 L63 60" stroke="#365314" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M92 54 L77 60" stroke="#365314" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="56" cy="66" r="6" fill="#fef08a" stroke="#365314" stroke-width="2.5"/>
+              <circle cx="84" cy="66" r="6" fill="#fef08a" stroke="#365314" stroke-width="2.5"/>
+              <circle cx="57" cy="66" r="2.5" fill="#dc2626"/>
+              <circle cx="83" cy="66" r="2.5" fill="#dc2626"/>
+              <path d="M55 82 Q70 76 85 82" fill="none" stroke="#365314" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="60,81 64,89 68,80" fill="#ffffff"/>
+              <polygon points="72,80 76,89 80,81" fill="#ffffff"/>
+            </svg>`
+        },
+        {
+          name: "石巨人",
+          title: "Lv.3 遺跡守衛",
+          hp: MONSTER_MAX_HP,
+          svg: `
+            <svg viewBox="0 0 140 140" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="126" rx="50" ry="9" fill="rgba(15,23,42,0.18)"/>
+              <rect x="16" y="54" width="24" height="52" rx="8" fill="#64748b" stroke="#334155" stroke-width="4"/>
+              <rect x="100" y="54" width="24" height="52" rx="8" fill="#64748b" stroke="#334155" stroke-width="4"/>
+              <polygon points="38,34 102,34 110,118 30,118" fill="#94a3b8" stroke="#334155" stroke-width="4.5" stroke-linejoin="round"/>
+              <rect x="48" y="20" width="44" height="34" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+              <rect x="56" y="32" width="10" height="8" rx="2" fill="#38bdf8"/>
+              <rect x="74" y="32" width="10" height="8" rx="2" fill="#38bdf8"/>
+              <path d="M50 74 L68 82 L60 98" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="70" cy="76" r="10" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+              <circle cx="70" cy="76" r="4" fill="#e0f2fe"/>
+            </svg>`
+        },
+        {
+          name: "暗黑騎士",
+          title: "Lv.4 城門統領",
+          hp: MONSTER_MAX_HP,
+          svg: `
+            <svg viewBox="0 0 140 140" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="126" rx="46" ry="9" fill="rgba(15,23,42,0.2)"/>
+              <path d="M36 74 L22 122 L118 122 L104 74 Z" fill="#4c1d95" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M40 44 L22 16 L54 34 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M100 44 L118 16 L86 34 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="40" y="34" width="60" height="52" rx="16" fill="#334155" stroke="#0f172a" stroke-width="4.5"/>
+              <rect x="48" y="54" width="44" height="14" rx="5" fill="#0f172a"/>
+              <rect x="55" y="58" width="10" height="6" rx="2" fill="#ef4444"/>
+              <rect x="75" y="58" width="10" height="6" rx="2" fill="#ef4444"/>
+              <rect x="44" y="84" width="52" height="36" rx="10" fill="#475569" stroke="#0f172a" stroke-width="4"/>
+              <polygon points="70,90 79,102 70,114 61,102" fill="#a855f7"/>
+            </svg>`
+        },
+        {
+          name: "最終巨龍",
+          title: "Lv.5 炎獄霸主",
+          hp: MONSTER_MAX_HP,
+          svg: `
+            <svg viewBox="0 0 140 140" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="126" rx="52" ry="9" fill="rgba(15,23,42,0.22)"/>
+              <path d="M42 74 L8 38 L16 86 L42 92 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M98 74 L132 38 L124 86 L98 92 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M46 42 L34 14 L58 32 Z" fill="#fbbf24" stroke="#92400e" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M94 42 L106 14 L82 32 Z" fill="#fbbf24" stroke="#92400e" stroke-width="3.5" stroke-linejoin="round"/>
+              <ellipse cx="70" cy="96" rx="30" ry="26" fill="#dc2626" stroke="#7f1d1d" stroke-width="4"/>
+              <ellipse cx="70" cy="100" rx="16" ry="18" fill="#fde68a"/>
+              <circle cx="70" cy="58" r="28" fill="#ef4444" stroke="#7f1d1d" stroke-width="4.5"/>
+              <polygon points="50,54 64,58 52,63" fill="#fef08a"/>
+              <polygon points="90,54 76,58 88,63" fill="#fef08a"/>
+              <path d="M56 72 Q70 82 84 72" fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="60,74 64,82 68,75" fill="#ffffff"/>
+              <polygon points="72,75 76,82 80,74" fill="#ffffff"/>
+            </svg>`
+        }
+      ];
+
+      // 狀態變數
+      let wordBank = [];
+      let isCustomBank = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      let state = {
+        stageIndex: 0,
+        monsterHp: MONSTER_MAX_HP,
+        playerHp: MAX_PLAYER_HP,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        clearedStages: 0,
+        wordQueue: [],
+        currentWord: null,
+        locked: false,
+        timerId: null,
+        deadline: 0,
+        mistakes: []
+      };
+
+      // DOM 元素
+      const el = {
+        shell: document.getElementById("game-shell"),
+        screenHome: document.getElementById("screen-home"),
+        screenGame: document.getElementById("screen-game"),
+        screenResult: document.getElementById("screen-result"),
+        wordCountDisplay: document.getElementById("word-count-display"),
+        wordbankTag: document.getElementById("wordbank-tag"),
+        btnSoundHome: document.getElementById("btn-sound-home"),
+        btnSoundGame: document.getElementById("btn-sound-game"),
+        btnStart: document.getElementById("btn-start"),
+        btnOpenImport: document.getElementById("btn-open-import"),
+        btnQuit: document.getElementById("btn-quit"),
+        hudStage: document.getElementById("hud-stage"),
+        hudHearts: document.getElementById("hud-hearts"),
+        hudCombo: document.getElementById("hud-combo"),
+        hudScore: document.getElementById("hud-score"),
+        monsterTitle: document.getElementById("monster-title"),
+        monsterName: document.getElementById("monster-name"),
+        monsterHpText: document.getElementById("monster-hp-text"),
+        monsterHpBar: document.getElementById("monster-hp-bar"),
+        monsterSprite: document.getElementById("monster-sprite"),
+        fxLayer: document.getElementById("fx-layer"),
+        timerText: document.getElementById("timer-text"),
+        timerFill: document.getElementById("timer-fill"),
+        questionMeaning: document.getElementById("question-meaning"),
+        btnSpeak: document.getElementById("btn-speak"),
+        optionsGrid: document.getElementById("options-grid"),
+        feedbackBar: document.getElementById("feedback-bar"),
+        resultBanner: document.getElementById("result-banner"),
+        resultEmoji: document.getElementById("result-emoji"),
+        resultTitle: document.getElementById("result-title"),
+        resultDesc: document.getElementById("result-desc"),
+        statScore: document.getElementById("stat-score"),
+        statStages: document.getElementById("stat-stages"),
+        statMaxCombo: document.getElementById("stat-max-combo"),
+        mistakeCountLabel: document.getElementById("mistake-count-label"),
+        mistakeList: document.getElementById("mistake-list"),
+        btnReplay: document.getElementById("btn-replay"),
+        btnBackHome: document.getElementById("btn-back-home"),
+        modalImport: document.getElementById("modal-import"),
+        importTextarea: document.getElementById("import-textarea"),
+        importError: document.getElementById("import-error"),
+        btnResetWords: document.getElementById("btn-reset-words"),
+        btnCloseImport: document.getElementById("btn-close-import"),
+        btnSaveImport: document.getElementById("btn-save-import")
+      };
+
+      // 音效合成 (Web Audio API)
+      function ensureAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
+        if (!soundEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playSfx(kind) {
+        if (!soundEnabled) return;
+        if (kind === "hit") {
+          playTone(520, 0.1, "triangle", 0.16, 0);
+          playTone(760, 0.14, "sine", 0.14, 0.06);
+        } else if (kind === "crit") {
+          playTone(587, 0.09, "square", 0.12, 0);
+          playTone(880, 0.12, "triangle", 0.16, 0.06);
+          playTone(1174, 0.22, "sine", 0.16, 0.13);
+        } else if (kind === "wrong") {
+          playTone(210, 0.16, "sawtooth", 0.13, 0);
+          playTone(150, 0.24, "sawtooth", 0.13, 0.12);
+        } else if (kind === "stageClear") {
+          playTone(523, 0.11, "triangle", 0.15, 0);
+          playTone(659, 0.11, "triangle", 0.15, 0.1);
+          playTone(784, 0.22, "triangle", 0.16, 0.2);
+        } else if (kind === "win") {
+          [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, "triangle", 0.16, i * 0.11));
+        } else if (kind === "lose") {
+          [330, 294, 247, 196].forEach((f, i) => playTone(f, 0.22, "sawtooth", 0.11, i * 0.14));
+        }
+      }
+
+      function updateSoundButtons() {
+        el.btnSoundHome.textContent = soundEnabled ? "?? 音效：開" : "?? 音效：關";
+        el.btnSoundGame.textContent = soundEnabled ? "??" : "??";
+      }
+
+      // 語音朗讀 (speechSynthesis)
+      function speakEnglish(text) {
+        if (!("speechSynthesis" in window) || !text) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      }
+
+      // 題庫讀取與儲存
+      function loadWordBank() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length >= 4) {
+              wordBank = parsed;
+              isCustomBank = true;
+              renderWordBankStatus();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("讀取自訂單字庫失敗，改用內建題庫。", err);
+        }
+        wordBank = [...DEFAULT_WORDS];
+        isCustomBank = false;
+        renderWordBankStatus();
+      }
+
+      function renderWordBankStatus() {
+        el.wordCountDisplay.textContent = wordBank.length;
+        if (isCustomBank) {
+          el.wordbankTag.textContent = "已套用自訂單字庫";
+          el.wordbankTag.classList.add("custom");
+        } else {
+          el.wordbankTag.textContent = "內建題庫";
+          el.wordbankTag.classList.remove("custom");
+        }
+      }
+
+      function parseCustomWords(rawText) {
+        const lines = rawText.split(/\r?\n/);
+        const uniqueMap = new Map();
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const parts = line.split(/[,，\t]/);
+          if (parts.length < 2) continue;
+
+          const en = parts[0].trim();
+          const zh = parts.slice(1).join("、").trim();
+          if (en && zh) {
+            uniqueMap.set(en.toLowerCase(), { en, zh });
+          }
+        }
+        return Array.from(uniqueMap.values());
+      }
+
+      // 畫面切換
+      function showScreen(target) {
+        [el.screenHome, el.screenGame, el.screenResult].forEach((s) => s.classList.remove("active"));
+        target.classList.add("active");
+      }
+
+      // 洗牌工具
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function drawNextWord() {
+        if (state.wordQueue.length === 0) {
+          state.wordQueue = shuffle(wordBank);
+        }
+        return state.wordQueue.pop();
+      }
+
+      // 視覺特效
+      function spawnFloatingText(text, className) {
+        const node = document.createElement("div");
+        node.className = `float-fx ${className}`;
+        node.textContent = text;
+        el.fxLayer.appendChild(node);
+        setTimeout(() => node.remove(), 900);
+      }
+
+      function triggerScreenShake() {
+        el.shell.classList.remove("screen-shake");
+        void el.shell.offsetWidth;
+        el.shell.classList.add("screen-shake");
+      }
+
+      function triggerMonsterHit() {
+        el.monsterSprite.classList.remove("hit");
+        void el.monsterSprite.offsetWidth;
+        el.monsterSprite.classList.add("hit");
+      }
+
+      // HUD 與怪物更新
+      function renderHud() {
+        el.hudStage.textContent = `關卡 ${state.stageIndex + 1} / ${MONSTERS.length}`;
+        el.hudScore.textContent = state.score;
+
+        const heartsHtml = Array.from({ length: MAX_PLAYER_HP }, (_, idx) => {
+          const lost = idx >= state.playerHp ? " lost" : "";
+          return `<span class="heart${lost}">??</span>`;
+        }).join("");
+        el.hudHearts.innerHTML = heartsHtml;
+
+        if (state.combo >= 2) {
+          el.hudCombo.textContent = state.combo >= 3 ? `?? ${state.combo} COMBO 爆擊!` : `${state.combo} COMBO`;
+          el.hudCombo.classList.add("visible");
+          el.hudCombo.classList.toggle("crit", state.combo >= 3);
+        } else {
+          el.hudCombo.classList.remove("visible", "crit");
+        }
+      }
+
+      function renderMonster() {
+        const m = MONSTERS[state.stageIndex];
+        el.monsterTitle.textContent = m.title;
+        el.monsterName.textContent = m.name;
+        el.monsterSprite.className = "monster-sprite";
+        el.monsterSprite.innerHTML = m.svg;
+        updateMonsterHpBar();
+      }
+
+      function updateMonsterHpBar() {
+        const m = MONSTERS[state.stageIndex];
+        const ratio = Math.max(0, (state.monsterHp / m.hp) * 100);
+        el.monsterHpText.textContent = `${state.monsterHp} / ${m.hp}`;
+        el.monsterHpBar.style.width = `${ratio}%`;
+      }
+
+      // 計時器控制
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.deadline = Date.now() + QUESTION_TIME_MS;
+        updateTimerUi(QUESTION_TIME_MS);
+
+        state.timerId = setInterval(() => {
+          const remaining = state.deadline - Date.now();
+          if (remaining <= 0) {
+            updateTimerUi(0);
+            stopTimer();
+            handleTimeout();
+          } else {
+            updateTimerUi(remaining);
+          }
+        }, 60);
+      }
+
+      function updateTimerUi(ms) {
+        const sec = (ms / 1000).toFixed(1);
+        const pct = Math.max(0, Math.min(100, (ms / QUESTION_TIME_MS) * 100));
+        el.timerText.textContent = `${sec} 秒`;
+        el.timerFill.style.width = `${pct}%`;
+
+        el.timerFill.classList.remove("warning", "danger");
+        el.timerText.classList.remove("urgent");
+
+        if (pct <= 30) {
+          el.timerFill.classList.add("danger");
+          el.timerText.classList.add("urgent");
+        } else if (pct <= 60) {
+          el.timerFill.classList.add("warning");
+        }
+      }
+
+      // 紀錄錯題（去重）
+      function recordMistake(word, reason) {
+        const exists = state.mistakes.find((item) => item.en.toLowerCase() === word.en.toLowerCase());
+        if (!exists) {
+          state.mistakes.push({ en: word.en, zh: word.zh, reason });
+        }
+      }
+
+      // 出題
+      function nextQuestion() {
+        state.locked = false;
+        el.feedbackBar.textContent = "";
+        el.feedbackBar.className = "feedback-bar";
+
+        const target = drawNextWord();
+        state.currentWord = target;
+
+        const distractors = shuffle(
+          wordBank.filter((w) => w.en.toLowerCase() !== target.en.toLowerCase())
+        ).slice(0, 3);
+
+        const options = shuffle([target, ...distractors]);
+
+        el.questionMeaning.textContent = target.zh;
+        el.optionsGrid.innerHTML = "";
+
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt.en;
+          btn.dataset.word = opt.en;
+          btn.addEventListener("click", () => handleAnswer(opt, btn));
+          el.optionsGrid.appendChild(btn);
+        });
+
+        startTimer();
+      }
+
+      // 作答判定
+      function lockOptions() {
+        const buttons = el.optionsGrid.querySelectorAll(".option-btn");
+        buttons.forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.word === state.currentWord.en) {
+            b.classList.add("correct");
+          }
+        });
+      }
+
+      function handleAnswer(selected, btnEl) {
+        if (state.locked) return;
+        state.locked = true;
+        stopTimer();
+
+        const isCorrect = selected.en === state.currentWord.en;
+        lockOptions();
+
+        if (isCorrect) {
+          state.combo += 1;
+          if (state.combo > state.maxCombo) {
+            state.maxCombo = state.combo;
+          }
+
+          const isCrit = state.combo >= 3;
+          const gained = isCrit ? 150 + state.combo * 20 : 100;
+          state.score += gained;
+          state.monsterHp -= 1;
+
+          updateMonsterHpBar();
+          renderHud();
+          triggerMonsterHit();
+
+          if (isCrit) {
+            playSfx("crit");
+            spawnFloatingText(`? COMBO 爆擊! +${gained}`, "crit");
+            el.feedbackBar.textContent = `?? 連續答對 ${state.combo} 題！爆擊加分 +${gained}`;
+          } else {
+            playSfx("hit");
+            spawnFloatingText("-1 HP", "damage");
+            el.feedbackBar.textContent = `? 答對了！對 ${MONSTERS[state.stageIndex].name} 造成 1 點傷害 (+${gained})`;
+          }
+          el.feedbackBar.className = "feedback-bar ok";
+
+          if (state.monsterHp <= 0) {
+            handleStageClear();
+          } else {
+            setTimeout(() => {
+              if (el.screenGame.classList.contains("active")) nextQuestion();
+            }, 850);
+          }
+        } else {
+          btnEl.classList.add("wrong");
+          applyPlayerPenalty("答錯", `? 答錯了！正確答案是「${state.currentWord.en}」`);
+        }
+      }
+
+      function handleTimeout() {
+        if (state.locked) return;
+        state.locked = true;
+        lockOptions();
+        applyPlayerPenalty("超時", `? 時間到！正確答案是「${state.currentWord.en}」`);
+      }
+
+      function applyPlayerPenalty(reason, message) {
+        state.combo = 0;
+        state.playerHp -= 1;
+        recordMistake(state.currentWord, reason);
+
+        playSfx("wrong");
+        triggerScreenShake();
+        renderHud();
+
+        el.feedbackBar.textContent = message;
+        el.feedbackBar.className = "feedback-bar err";
+
+        if (state.playerHp <= 0) {
+          setTimeout(() => finishGame(false), 1000);
+        } else {
+          setTimeout(() => {
+            if (el.screenGame.classList.contains("active")) nextQuestion();
+          }, 1150);
+        }
+      }
+
+      function handleStageClear() {
+        state.clearedStages += 1;
+        el.monsterSprite.classList.add("defeated");
+        spawnFloatingText("? 擊倒魔物！", "stage-clear");
+
+        if (state.stageIndex + 1 >= MONSTERS.length) {
+          setTimeout(() => finishGame(true), 950);
+        } else {
+          playSfx("stageClear");
+          setTimeout(() => {
+            if (!el.screenGame.classList.contains("active")) return;
+            state.stageIndex += 1;
+            state.monsterHp = MONSTERS[state.stageIndex].hp;
+            renderHud();
+            renderMonster();
+            nextQuestion();
+          }, 1050);
+        }
+      }
+
+      // 開始與結束遊戲
+      function startGame() {
+        stopTimer();
+        window.speechSynthesis && window.speechSynthesis.cancel();
+
+        state = {
+          stageIndex: 0,
+          monsterHp: MONSTERS[0].hp,
+          playerHp: MAX_PLAYER_HP,
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          clearedStages: 0,
+          wordQueue: shuffle(wordBank),
+          currentWord: null,
+          locked: false,
+          timerId: null,
+          deadline: 0,
+          mistakes: []
+        };
+
+        showScreen(el.screenGame);
+        renderHud();
+        renderMonster();
+        nextQuestion();
+      }
+
+      function finishGame(isVictory) {
+        stopTimer();
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        playSfx(isVictory ? "win" : "lose");
+
+        el.resultBanner.className = `result-banner ${isVictory ? "victory" : "defeat"}`;
+        el.resultEmoji.textContent = isVictory ? "??" : "??";
+        el.resultTitle.textContent = isVictory ? "冒險大勝利！" : "挑戰失敗...";
+        el.resultDesc.textContent = isVictory
+          ? "你成功擊敗了全部 5 隻魔物，成為真正的單字勇者！"
+          : `你在第 ${state.stageIndex + 1} 關「${MONSTERS[state.stageIndex].name}」倒下了，複習一下錯題再戰吧！`;
+
+        el.statScore.textContent = state.score;
+        el.statStages.textContent = `${state.clearedStages} / ${MONSTERS.length}`;
+        el.statMaxCombo.textContent = state.maxCombo;
+
+        el.mistakeCountLabel.textContent = `${state.mistakes.length} 題`;
+        el.mistakeList.innerHTML = "";
+
+        if (state.mistakes.length === 0) {
+          el.mistakeList.innerHTML = `<li class="no-mistakes">?? 太神啦！本次挑戰全數答對，沒有任何錯題！</li>`;
+        } else {
+          state.mistakes.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "mistake-item";
+
+            const info = document.createElement("div");
+            info.innerHTML = `
+              <span class="mistake-word">${escapeHtml(item.en)}</span>
+              <span class="mistake-meaning">${escapeHtml(item.zh)}</span>
+              <span class="mistake-tag">${escapeHtml(item.reason)}</span>
+            `;
+
+            const speakBtn = document.createElement("button");
+            speakBtn.type = "button";
+            speakBtn.className = "btn btn-outline btn-sm";
+            speakBtn.textContent = "?? 發音";
+            speakBtn.addEventListener("click", () => speakEnglish(item.en));
+
+            li.appendChild(info);
+            li.appendChild(speakBtn);
+            el.mistakeList.appendChild(li);
+          });
+        }
+
+        showScreen(el.screenResult);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // 自訂單字庫彈窗操作
+      function openImportModal() {
+        el.importError.textContent = "";
+        el.importTextarea.value = wordBank.map((w) => `${w.en},${w.zh}`).join("\n");
+        el.modalImport.classList.add("open");
+        el.importTextarea.focus();
+      }
+
+      function closeImportModal() {
+        el.modalImport.classList.remove("open");
+      }
+
+      function saveCustomWordBank() {
+        const parsed = parseCustomWords(el.importTextarea.value);
+        if (parsed.length < 4) {
+          el.importError.textContent = "?? 至少需要 4 組格式正確的「英文,中文」單字才能開始四選一遊戲！";
+          return;
+        }
+        wordBank = parsed;
+        isCustomBank = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        } catch (err) {
+          console.warn("無法寫入 localStorage：", err);
+        }
+        renderWordBankStatus();
+        closeImportModal();
+      }
+
+      function resetDefaultWordBank() {
+        localStorage.removeItem(STORAGE_KEY);
+        wordBank = [...DEFAULT_WORDS];
+        isCustomBank = false;
+        renderWordBankStatus();
+        closeImportModal();
+      }
+
+      // 事件綁定
+      el.btnStart.addEventListener("click", startGame);
+      el.btnReplay.addEventListener("click", startGame);
+
+      el.btnBackHome.addEventListener("click", () => {
+        stopTimer();
+        showScreen(el.screenHome);
+      });
+
+      el.btnQuit.addEventListener("click", () => {
+        stopTimer();
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        showScreen(el.screenHome);
+      });
+
+      el.btnSpeak.addEventListener("click", () => {
+        if (state.currentWord) {
+          speakEnglish(state.currentWord.en);
+        }
+      });
+
+      const toggleSound = () => {
+        soundEnabled = !soundEnabled;
+        updateSoundButtons();
+      };
+      el.btnSoundHome.addEventListener("click", toggleSound);
+      el.btnSoundGame.addEventListener("click", toggleSound);
+
+      el.btnOpenImport.addEventListener("click", openImportModal);
+      el.btnCloseImport.addEventListener("click", closeImportModal);
+      el.btnSaveImport.addEventListener("click", saveCustomWordBank);
+      el.btnResetWords.addEventListener("click", resetDefaultWordBank);
+
+      el.modalImport.addEventListener("click", (e) => {
+        if (e.target === el.modalImport) {
+          closeImportModal();
+        }
+      });
+
+      // 初始化
+      loadWordBank();
+      updateSoundButtons();
+    })();
+  </script>
+</body>
+</html>
